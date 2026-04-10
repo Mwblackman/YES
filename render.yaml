@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: yes-api
+    runtime: python
+    plan: free
+    rootDir: apps/api
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: prod
+      - key: DATA_PROVIDER
+        value: mock
+      - key: TOP_TRADE_THRESHOLD
+        value: "75"
+      - key: MAX_TOP_TRADES
+        value: "10"
+      - key: REFRESH_SECONDS
+        value: "30"
+      - key: STREAM_INTERVAL_SECONDS
+        value: "5"
+      - key: ALLOWED_ORIGINS
+        value: https://yes-web.onrender.com
+      - key: OPENAI_MODEL
+        value: gpt-4.1-mini
+
+  - type: web
+    name: yes-web
+    runtime: node
+    plan: free
+    rootDir: apps/web
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    autoDeploy: true
+    envVars:
+      - key: NEXT_PUBLIC_API_BASE_URL
+        value: https://yes-api.onrender.com
